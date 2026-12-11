@@ -168,19 +168,12 @@ final class Model: ObservableObject {
         }
     }
 
-    func readSynopsis() {
-        guard let b = current else { return }
-        announce(b.synopsis ?? "No synopsis was found for this book.")
-    }
-
     func spoken(_ b: Book) -> String {
         var s = "\(b.title), by \(b.author)."
         if let series = b.series {
             s += " " + seriesText(series, b.number) + "."
         }
-        if b.onAudiobookshelf {
-            s += " Already on Audiobookshelf."
-        }
+        s += " " + (b.synopsis ?? "No synopsis was found for this book.")
         return s
     }
 

@@ -3,10 +3,11 @@
 An iPhone app for going through the audiobook list one book at a time, made to work well with VoiceOver.
 It is a companion to the audiobook helper web page (port 8770) and uses the same usernames and passwords.
 
-- Each screen shows one book: its title, author, series and synopsis.
-- **Swipe up to keep, swipe down to delete.** With VoiceOver on, put focus on the book and swipe up or down with one
-  finger (the same gesture as adjusting a slider). Without VoiceOver, drag the book card up or down.
-  There are also Keep and Delete buttons, and Keep, Delete, Read synopsis and Undo in VoiceOver's Actions rotor.
+- Each screen shows one book: its title, author, series and synopsis (cut off at the bottom of the screen;
+  VoiceOver reads all of it), and how many books are left.
+- **Swipe up to keep, swipe down to delete**, anywhere on the screen. With VoiceOver on, the whole screen is one item:
+  swipe up or down with one finger (the same gesture as adjusting a slider). Without VoiceOver, drag the screen up or
+  down. Keep, Delete and Undo are also in VoiceOver's Actions rotor.
 - **Undo** (top left) takes back the last keep or delete, one at a time.
 - Books go A to Z by title. The server remembers the last book swiped for each person, so the app carries on from
   there, and the web page's **Last book** link opens that book.

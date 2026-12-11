@@ -81,9 +81,7 @@ struct SortView: View {
         NavigationStack {
             VStack(spacing: 16) {
                 if let b = model.current {
-                    card(b)
-                    synopsis(b)
-                    buttons
+                    book(b)
                 } else if !model.loaded {
                     Spacer()
                     ProgressView("Getting the books")
@@ -142,9 +140,10 @@ struct SortView: View {
         }
     }
 
-    // The book: one element for VoiceOver. Swipe up keeps it, swipe down deletes it (VoiceOver's adjust gesture);
-    // without VoiceOver, drag the card up or down.
-    private func card(_ b: Book) -> some View {
+    // The whole screen is the book: one item for VoiceOver (title, author, series, then the whole synopsis).
+    // Swipe up anywhere keeps it, swipe down deletes it (VoiceOver's adjust gesture); without VoiceOver, drag the
+    // screen up or down. The synopsis is cut off at the bottom of the screen, but VoiceOver reads all of it.
+    private func book(_ b: Book) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("\(model.left) left")
                 .font(.subheadline)
@@ -158,21 +157,20 @@ struct SortView: View {
                 Text(model.seriesText(s, b.number))
                     .font(.subheadline)
             }
-            if b.onAudiobookshelf {
-                Label("Already on Audiobookshelf", systemImage: "checkmark.circle")
-                    .font(.subheadline)
-            }
-            Text("Swipe up to keep, down to delete")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+            Text(b.synopsis ?? "No synopsis was found for this book.")
+                .font(.body)
+                .padding(.top, 8)
+            Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .clipped()
         .padding()
         .background(
             RoundedRectangle(cornerRadius: 16)
                 .fill(drag < -40 ? Color.green.opacity(0.25) : (drag > 40 ? Color.red.opacity(0.25) : Color(.secondarySystemBackground)))
         )
         .offset(y: drag)
+        .contentShape(Rectangle())
         .gesture(
             DragGesture(minimumDistance: 20)
                 .onChanged { v in drag = v.translation.height }
@@ -187,8 +185,7 @@ struct SortView: View {
                 }
         )
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(model.spoken(b))
-        .accessibilityHint("Swipe up to keep. Swipe down to delete.")
+        .accessibilityLabel(model.spoken(b) + " \(model.left) left.")
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment:
@@ -201,49 +198,8 @@ struct SortView: View {
         }
         .accessibilityAction(named: "Keep") { model.swipe(.keep) }
         .accessibilityAction(named: "Delete") { model.swipe(.delete) }
-        .accessibilityAction(named: "Read synopsis") { model.readSynopsis() }
         .accessibilityAction(named: "Undo") { model.undo() }
         .accessibilityFocused($bookFocused)
-    }
-
-    private func synopsis(_ b: Book) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Synopsis")
-                    .font(.headline)
-                    .accessibilityAddTraits(.isHeader)
-                Text(b.synopsis ?? "No synopsis was found for this book.")
-                    .font(.body)
-                if let s = b.source, b.synopsis != nil {
-                    Text("From \(s)")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    private var buttons: some View {
-        HStack(spacing: 12) {
-            Button {
-                model.swipe(.delete)
-            } label: {
-                Label("Delete", systemImage: "arrow.down")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(.red)
-            Button {
-                model.swipe(.keep)
-            } label: {
-                Label("Keep", systemImage: "arrow.up")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(.green)
-        }
-        .controlSize(.large)
     }
 
     private var done: some View {
