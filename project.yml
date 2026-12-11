@@ -1,0 +1,46 @@
+# XcodeGen turns this into the Xcode project on GitHub's Mac (no Mac needed at home).
+name: BookSwipe
+options:
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  BookSwipe:
+    type: application
+    platform: iOS
+    sources:
+      - BookSwipe
+    info:
+      path: BookSwipe/Info.plist
+      properties:
+        CFBundleDisplayName: Book Swipe
+        CFBundleShortVersionString: "1.0.0"
+        # (the build number: set by each build - TestFlight needs a new one for every upload)
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIRequiresFullScreen: true
+        # the audiobook helper page on the PC is plain http (port 8770), reached over the internet
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.home.blindbookswipe
+        CURRENT_PROJECT_VERSION: "1"
+        PRODUCT_NAME: BookSwipe
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+schemes:
+  BookSwipe:
+    build:
+      targets:
+        BookSwipe: all
+    archive:
+      config: Release
