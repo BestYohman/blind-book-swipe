@@ -13,7 +13,7 @@ targets:
       path: BookSwipe/Info.plist
       properties:
         CFBundleDisplayName: Book Swipe
-        CFBundleShortVersionString: "1.2.0"
+        CFBundleShortVersionString: "1.2.1"
         # (the build number: set by each build - TestFlight needs a new one for every upload)
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         ITSAppUsesNonExemptEncryption: false

@@ -60,8 +60,9 @@ struct API {
     /// No cookies and no caching: every answer is fresh from the PC.
     static let session: URLSession = {
         let c = URLSessionConfiguration.ephemeral
-        c.timeoutIntervalForRequest = 30
-        c.timeoutIntervalForResource = 60
+        // longer than the PC waits for a delete to finish (90 seconds), so the app never gives up first
+        c.timeoutIntervalForRequest = 100
+        c.timeoutIntervalForResource = 120
         c.httpShouldSetCookies = false
         c.httpCookieAcceptPolicy = .never
         c.httpCookieStorage = nil
@@ -96,6 +97,8 @@ struct API {
         let result: (Data, URLResponse)
         do {
             result = try await API.session.data(for: r)
+        } catch let e as URLError where e.code == .timedOut {
+            throw APIError.network("it took too long to answer. Try again in a minute.")
         } catch {
             throw APIError.network(error.localizedDescription)
         }
