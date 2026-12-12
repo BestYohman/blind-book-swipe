@@ -116,13 +116,24 @@ final class Model: ObservableObject {
 
     func swipe(_ action: SwipeAction) {
         guard let b = current else { return }
-        queue.removeFirst()
-        pending.insert(b.id)
-        left = max(0, left - 1)
+        // a book in a series: the swipe is for the whole series, so its other books leave the list too
+        let sameSeries: (Book) -> Bool = { x in
+            guard let s = b.series, let xs = x.series else { return false }
+            return xs.lowercased() == s.lowercased() && x.author.lowercased() == b.author.lowercased()
+        }
+        let gone = queue.filter { $0.id == b.id || sameSeries($0) }
+        let goneIds = Set(gone.map { $0.id })
+        queue.removeAll { goneIds.contains($0.id) }
+        pending.formUnion(goneIds)
+        let count = max(b.seriesCount ?? 1, 1)
+        left = max(0, left - count)
         canUndo = true
         error = nil
         UIImpactFeedbackGenerator(style: action == .keep ? .light : .heavy).impactOccurred()
-        let done = action == .keep ? "Kept." : "Deleted."
+        var done = action == .keep ? "Kept." : "Deleted."
+        if count > 1 {
+            done = (action == .keep ? "Kept" : "Deleted") + " the whole series, \(count) books."
+        }
         if let next = current {
             announce("\(done) \(spoken(next))")
         } else {
@@ -133,15 +144,15 @@ final class Model: ObservableObject {
             guard let self = self, let api = self.api else { return }
             do {
                 let a = try await api.call("POST", "/api/app/swipe", body: ["id": b.id, "action": action.rawValue])
-                self.pending.remove(b.id)
+                self.pending.subtract(goneIds)
                 if a.ok == false, let m = a.message {
                     self.show(m)
                 }
                 self.apply(a)
             } catch {
-                self.pending.remove(b.id)
+                self.pending.subtract(goneIds)
                 self.handle(error)
-                // the PC didn't take it: get the list again, so the book comes back
+                // the PC didn't take it: get the list again, so the books come back
                 if let again = try? await api.call("GET", "/api/app/books?count=15") {
                     self.apply(again)
                 }

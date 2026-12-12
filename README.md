@@ -8,6 +8,7 @@ It is a companion to the audiobook helper web page (port 8770) and uses the same
 - **Swipe up to keep, swipe down to delete**, anywhere on the screen. With VoiceOver on, the whole screen is one item:
   swipe up or down with one finger (the same gesture as adjusting a slider). Without VoiceOver, drag the screen up or
   down. Keep, Delete and Undo are also in VoiceOver's Actions rotor.
+- A book in a series: the swipe is for **the whole series** (every book of it on the list).
 - **Undo** (top left) takes back the last keep or delete, one at a time.
 - Books go A to Z by title. The server remembers the last book swiped for each person, so the app carries on from
   there, and the web page's **Last book** link opens that book.

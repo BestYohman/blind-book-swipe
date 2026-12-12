@@ -13,6 +13,8 @@ struct Book: Codable, Identifiable, Equatable {
     let source: String?
     let copies: Int
     let onAudiobookshelf: Bool
+    /// how many books of this book's series are on the list (a swipe is for the whole series)
+    let seriesCount: Int?
 }
 
 struct LastSwipe: Codable, Equatable {
